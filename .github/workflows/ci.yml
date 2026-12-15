@@ -1,6 +1,6 @@
 # .github/workflows/ci.yml - ShopList CI
 #
-# On every push to main:
+# On every push to main that changes app/, helm/ or the workflows:
 #   1. test  - syntax checks and helm lint
 #   2. build - three images in parallel (matrix), pushed to ghcr.io
 #              with two tags: the short commit id, and latest
@@ -11,6 +11,10 @@ name: ShopList CI
 on:
   push:
     branches: [main]
+    paths:                      # only when something that matters changed
+      - 'app/**'
+      - 'helm/**'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
