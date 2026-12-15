@@ -1,0 +1,18 @@
+# values-registry.yaml - images from GitHub Container Registry (built by the CI pipeline)
+
+imagePullPolicy: IfNotPresent   # a commit id never changes, so a local copy is safe
+
+backend:
+  image:
+    repository: ghcr.io/eh4138672-gif/shoplist-backend
+    tag: latest                 # only a fallback. Pass the commit id with --set
+
+stats:
+  image:
+    repository: ghcr.io/eh4138672-gif/shoplist-stats
+    tag: latest
+
+frontend:
+  image:
+    repository: ghcr.io/eh4138672-gif/shoplist-frontend
+    tag: latest
