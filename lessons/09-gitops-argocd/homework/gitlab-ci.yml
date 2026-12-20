@@ -1,0 +1,32 @@
+stages:
+  - test
+  - build
+
+test:
+  stage: test
+  image: python:3.12
+  before_script:
+    - apt-get update
+    - apt-get install -y nodejs curl
+    - curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+    - pip install -r app/backend/requirements.txt pytest
+  script:
+    - python -m py_compile app/backend/*.py
+    - for f in app/stats/*.js; do node --check "$f"; done
+    - helm lint helm/shoplist
+    - cd app/backend
+    - python -m pytest -v
+
+build:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  parallel:
+    matrix:
+      - SERVICE: [backend, stats, frontend]
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker build -t "$CI_REGISTRY_IMAGE/$SERVICE:$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE/$SERVICE:latest" "app/$SERVICE"
+    - docker push "$CI_REGISTRY_IMAGE/$SERVICE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE/$SERVICE:latest"
