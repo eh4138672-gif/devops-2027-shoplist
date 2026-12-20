@@ -76,3 +76,30 @@ jobs:
 
       - name: Summary
         run: echo "Pushed ghcr.io/$OWNER/shoplist-${{ matrix.service }}:$TAG" >> "$GITHUB_STEP_SUMMARY"
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Update image tags
+        run: |
+          TAG="${GITHUB_SHA::7}"
+          sed -i "s/tag:.*/tag: $TAG/" helm/shoplist/values-registry.yaml
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add helm/shoplist/values-registry.yaml
+
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+          else
+            git commit -m "Deploy $TAG"
+            git push
+          fi
